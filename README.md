@@ -22,8 +22,8 @@ PdfReader is a conversational AI tool that allows you to:
 - **Python** - Core programming language
 - **LangChain** - Framework for building LLM applications
 - **Hugging Face** - Open-source model APIs for embeddings and text generation
-- **FAISS / ChromaDB** - Vector store for document embeddings
-- **PyPDF2 / pdfplumber** - PDF text extraction
+- **FAISS** - Vector store for document embeddings
+- **PyPDF2** - PDF text extraction
 
 ## Installation
 
