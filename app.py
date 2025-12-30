@@ -1,9 +1,8 @@
-import streamlit as st  # pyright: ignore[reportMissingImports]
-from dotenv import load_dotenv  # pyright: ignore[reportMissingImports]
-from PyPDF2 import PdfReader  # pyright: ignore[reportMissingImports]
-from langchain_text_splitters import CharacterTextSplitter  # pyright: ignore[reportMissingImports]
-from langchain_huggingface import HuggingFaceEmbeddings  # pyright: ignore[reportMissingImports]
-from langchain_community.vectorstores import FAISS  # pyright: ignore[reportMissingImports]
+import streamlit as st
+from PyPDF2 import PdfReader
+from langchain_text_splitters import CharacterTextSplitter
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_community.vectorstores import FAISS
 from htmpTemplate import css, bot_template, user_template
 
 
@@ -63,8 +62,7 @@ def get_response(question, vectorstore):
 
 
 def main():
-    load_dotenv()
-    st.set_page_config(page_title="PDF Reader", page_icon=":book:")
+    st.set_page_config(page_title="PDF Chat", page_icon="📚")
     st.write(css, unsafe_allow_html=True)
     
     # Initialize session state
