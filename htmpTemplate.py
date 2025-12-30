@@ -22,6 +22,15 @@ css = '''
   width: 80%;
   padding: 0 1.5rem;
   color: #fff;
+  line-height: 1.6;
+}
+.chat-message .message p {
+  margin: 0.5rem 0;
+}
+.chat-message .message hr {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.2);
+  margin: 1rem 0;
 }
 '''
 
@@ -37,7 +46,7 @@ bot_template = '''
 user_template = '''
 <div class="chat-message user">
     <div class="avatar">
-        <img src="https://i.ibb.co/rdZC7LZ/Photo-logo-1.png">
+        <img src="https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&s=78">
     </div>    
     <div class="message">{{MSG}}</div>
 </div>
