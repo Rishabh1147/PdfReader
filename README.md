@@ -1,104 +1,92 @@
-# PdfReader 📚
+# 📚 PDF Chat - Ask Questions About Your PDFs
 
-An intelligent PDF reader application that can process multiple PDF documents and answer queries using **LangChain** and **Hugging Face** open-source models.
-
-## Overview
-
-PdfReader is a conversational AI tool that allows you to:
-- Upload and process multiple PDF documents simultaneously
-- Ask natural language questions about the content
-- Get accurate, context-aware responses powered by state-of-the-art language models
+A Streamlit app that lets you upload PDF documents and ask questions about their content using semantic search.
 
 ## Features
 
-- **Multi-PDF Support**: Load and analyze multiple PDF files at once
-- **Intelligent Q&A**: Ask questions and receive answers based on your documents
-- **Open-Source Models**: Leverages Hugging Face's open-source model APIs
-- **LangChain Integration**: Built with LangChain for robust document processing and retrieval
-- **Vector Search**: Efficient semantic search across all uploaded documents
+- 📄 Upload multiple PDF files
+- 🔍 Semantic search using sentence-transformers
+- 💬 Chat interface with conversation history
+- 🚀 Fast local embeddings (no API key required!)
 
-## Tech Stack
+## Local Setup
 
-- **Python** - Core programming language
-- **LangChain** - Framework for building LLM applications
-- **Hugging Face** - Open-source model APIs for embeddings and text generation
-- **FAISS** - Vector store for document embeddings
-- **PyPDF2** - PDF text extraction
-
-## Installation
-
-1. Clone the repository:
+1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/PdfReader.git
+git clone <your-repo-url>
 cd PdfReader
 ```
 
-2. Create and activate a virtual environment:
+2. **Create virtual environment**
 ```bash
-python3 -m venv venv
+python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-3. Install dependencies:
+3. **Install dependencies**
 ```bash
 pip install -r requirements.txt
 ```
 
-4. Set up environment variables:
+4. **Run the app**
 ```bash
-cp .env.example .env
-# Add your Hugging Face API token to .env
+streamlit run app.py
 ```
 
-## Configuration
+## 🚀 Deployment Options
 
-Create a `.env` file with the following variables:
+### Option 1: Streamlit Community Cloud (Recommended - FREE)
 
-```env
-HUGGINGFACEHUB_API_TOKEN=your_huggingface_api_token
-```
-
-## Usage
-
-1. Start the application:
+1. **Push to GitHub**
 ```bash
-python app.py
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/pdf-chat.git
+git push -u origin main
 ```
 
-2. Upload your PDF documents
-3. Ask questions about the content
-4. Receive AI-generated responses based on your documents
+2. **Deploy on Streamlit Cloud**
+   - Go to [share.streamlit.io](https://share.streamlit.io)
+   - Sign in with GitHub
+   - Click "New app"
+   - Select your repository, branch (`main`), and file (`app.py`)
+   - Click "Deploy!"
 
-## Project Structure
+Your app will be live at `https://YOUR_APP_NAME.streamlit.app`
 
-```
-PdfReader/
-├── app.py              # Main application entry point
-├── requirements.txt    # Python dependencies
-├── .env.example        # Environment variables template
-├── .gitignore          # Git ignore rules
-├── README.md           # Project documentation
-└── venv/               # Virtual environment (not tracked)
-```
+### Option 2: Hugging Face Spaces (FREE)
+
+1. Go to [huggingface.co/spaces](https://huggingface.co/spaces)
+2. Click "Create new Space"
+3. Choose "Streamlit" as the SDK
+4. Upload your files (`app.py`, `htmpTemplate.py`, `requirements.txt`)
+5. Your app will be live!
+
+### Option 3: Railway (FREE tier available)
+
+1. Go to [railway.app](https://railway.app)
+2. Connect your GitHub repo
+3. Railway auto-detects Streamlit apps
+4. Deploy!
+
+## Tech Stack
+
+- **Streamlit** - Web interface
+- **LangChain** - Text processing
+- **FAISS** - Vector similarity search
+- **Sentence-Transformers** - Local embeddings
+- **PyPDF2** - PDF text extraction
 
 ## How It Works
 
-1. **Document Loading**: PDFs are loaded and text is extracted
-2. **Text Splitting**: Documents are split into smaller chunks for processing
-3. **Embedding Generation**: Text chunks are converted to vector embeddings using Hugging Face models
-4. **Vector Storage**: Embeddings are stored in a vector database for efficient retrieval
-5. **Query Processing**: User questions are embedded and matched against document vectors
-6. **Response Generation**: Relevant context is passed to the LLM to generate accurate answers
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
+1. **Upload** - PDFs are uploaded and text is extracted
+2. **Chunk** - Text is split into manageable chunks
+3. **Embed** - Chunks are converted to vectors using sentence-transformers
+4. **Search** - Your questions are matched to relevant chunks using FAISS
+5. **Display** - Most relevant content is shown in chat format
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-Built with ❤️ using LangChain and Hugging Face
-
+MIT License
