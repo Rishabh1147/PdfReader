@@ -40,25 +40,94 @@ def get_vectorstore(text_chunks):
     return vectorstore
 
 
+def clean_content(text):
+    """Clean up content by removing figure references, URLs, and other noise"""
+    import re
+    
+    # Remove URLs and partial URL fragments
+    text = re.sub(r'https?://\S+', '', text)
+    text = re.sub(r'docs\.google\.com\S*', '', text)
+    text = re.sub(r'[a-zA-Z0-9_-]{20,}/edit\.?', '', text)  # Remove long ID strings
+    
+    # Remove figure/table references and their descriptions
+    text = re.sub(r'(Fig\.|Figure|Table|Diagram|Chart)\s*\.?\s*\d+\.?[^.]*', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'(The\s+)?(below|above|following)\s+(figure|diagram|table|image|chart)[^.]*\.?', '', text, flags=re.IGNORECASE)
+    
+    # Remove table headers and caption-like text
+    text = re.sub(r'TABLE\s+[IVX\d]+\s+[A-Z\s]+', '', text)
+    text = re.sub(r'(SHOWS?|REPRESENTS?|DISPLAYS?)\s+[A-Z\s]+', '', text, flags=re.IGNORECASE)
+    
+    # Remove year/number data lists (like publication year tables)
+    text = re.sub(r'\d{4}\s+\d+\s*', '', text)
+    text = re.sub(r'Year\s+No\.?\s*(of)?\s*Articles?', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'OF PUBLICATION[^.]*', '', text, flags=re.IGNORECASE)
+    
+    # Remove standalone short phrases that look like headers
+    text = re.sub(r'Overall Process of This Project', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'Data Flow Diagram', '', text, flags=re.IGNORECASE)
+    
+    # Clean up multiple spaces and newlines
+    text = re.sub(r'\s+', ' ', text)
+    
+    # Split into sentences and filter
+    sentences = re.split(r'(?<=[.!?])\s+', text)
+    cleaned_sentences = []
+    
+    for sentence in sentences:
+        sentence = sentence.strip()
+        # Skip if too short, looks like a caption, or is mostly numbers
+        if len(sentence) < 40:
+            continue
+        if re.match(r'^(Fig|Table|The\s+(above|below))', sentence, re.IGNORECASE):
+            continue
+        # Skip sentences that are mostly numbers or single words
+        words = sentence.split()
+        if len(words) < 5:
+            continue
+        cleaned_sentences.append(sentence)
+    
+    return ' '.join(cleaned_sentences).strip()
+
+
 def get_response(question, vectorstore):
     """Get response for a question from the vectorstore"""
-    docs = vectorstore.similarity_search(question, k=3)
-    if docs:
-        best_match = docs[0].page_content.strip()
-        lines = [line.strip() for line in best_match.split('\n') if line.strip()]
-        content = ' '.join(lines)
+    import re
+    docs = vectorstore.similarity_search(question, k=5)
+    
+    if not docs:
+        return "I couldn't find relevant information in the PDFs."
+    
+    # Try each result until we find one with good content
+    best_content = ""
+    
+    for doc in docs:
+        content = clean_content(doc.page_content.strip())
         
-        if len(content) > 1500:
-            truncated = content[:1500]
-            for punct in ['. ', '! ', '? ']:
-                last_idx = truncated.rfind(punct)
-                if last_idx > 500:
-                    content = truncated[:last_idx + 1]
-                    break
-            else:
-                content = truncated + "..."
-        return content
-    return "I couldn't find relevant information in the PDFs."
+        # Check if this content is meaningful (has enough real text)
+        if len(content) > len(best_content) and len(content) > 100:
+            best_content = content
+    
+    if not best_content or len(best_content) < 100:
+        # Fallback: just return the first chunk with minimal cleaning
+        best_content = docs[0].page_content.strip()
+        best_content = re.sub(r'https?://\S+', '', best_content)
+        best_content = re.sub(r'\s+', ' ', best_content)
+    
+    content = best_content
+    
+    # Truncate if too long, ending at a sentence
+    if len(content) > 1200:
+        truncated = content[:1200]
+        # Find last complete sentence
+        for punct in ['. ', '! ', '? ']:
+            last_idx = truncated.rfind(punct)
+            if last_idx > 400:
+                content = truncated[:last_idx + 1]
+                break
+        else:
+            content = truncated + "..."
+    
+    return content if content else "I couldn't find a clear answer in the PDFs."
 
 
 def main():
@@ -99,7 +168,7 @@ def main():
             # Rerun to show updated chat
             st.rerun()
         else:
-            st.warning("⚠️ Please upload and process PDFs first!")
+            st.warning("Please upload and process PDFs first!")
 
     with st.sidebar:
         st.subheader("Your documents")
@@ -120,11 +189,11 @@ def main():
                     if not raw_text.strip():
                         st.error("Could not extract text from the PDFs. They might be scanned images.")
                     else:
-                        st.info(f"📝 Extracted {len(raw_text)} characters from {len(pdf_docs)} PDF(s)")
+                        st.info(f"Extracted {len(raw_text)} characters from {len(pdf_docs)} PDF(s)")
 
                         # Get text chunks
                         text_chunks = get_text_chunks(raw_text)
-                        st.info(f"📚 Created {len(text_chunks)} text chunks")
+                        st.info(f"Created {len(text_chunks)} text chunks")
 
                         # Create vector store
                         st.session_state.vectorstore = get_vectorstore(text_chunks)
@@ -132,12 +201,12 @@ def main():
                         # Clear chat history for new documents
                         st.session_state.chat_history = []
                         
-                        st.success("✅ Processing complete! You can now ask questions.")
+                        st.success("Processing complete! You can now ask questions.")
         
         # Show status and controls
         if st.session_state.processed:
             st.markdown("---")
-            st.markdown("**Status:** ✅ Ready to answer questions")
+            st.markdown("**Status:** Ready to answer questions")
             
             # Clear chat button
             if st.button("🗑️ Clear Chat"):
